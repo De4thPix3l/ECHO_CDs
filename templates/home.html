@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ECHO CDs - Home</title>
+    <style>
+        :root { --green: #1DB954; --black: #121212; --grey: #282828; }
+        body { background-color: var(--black); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; }
+        nav { background: black; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { color: var(--green); font-size: 24px; font-weight: bold; text-decoration: none; }
+        .search-bar input { background: var(--grey); border: none; padding: 10px 20px; border-radius: 20px; color: white; width: 300px; outline: none; }
+        .container { padding: 40px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: #181818; padding: 15px; border-radius: 8px; transition: 0.3s; text-align: center; }
+        .card:hover { background: #282828; }
+        .card img { width: 100%; aspect-ratio: 1/1; border-radius: 4px; object-fit: cover; margin-bottom: 10px; }
+        .btn-rentar { background: var(--green); color: black; padding: 8px 20px; border-radius: 20px; text-decoration: none; font-weight: bold; display: inline-block; cursor: pointer; border: none; }
+        .btn-logout { background: none; border: none; color: var(--green); font-weight: bold; cursor: pointer; font-size: 16px; margin-left: 20px; }
+        .alert-msg { position: fixed; top: 100px; right: 20px; background: var(--green); color: black; padding: 15px 25px; border-radius: 5px; font-weight: bold; z-index: 2000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+{% if messages %}
+    {% for message in messages %}
+        <div id="alert" class="alert-msg">{{ message }}</div>
+    {% endfor %}
+    <script>setTimeout(() => { document.getElementById('alert').style.display = 'none'; }, 4000);</script>
+{% endif %}
+
+<nav>
+    <a href="/" class="logo">ECHO CDs</a>
+    <form method="GET" action="{% url 'home' %}" class="search-bar">
+        <input type="text" name="q" placeholder="Buscar artista, álbum o género..." value="{{ query|default:'' }}">
+    </form>
+    <div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'mis_rentas' %}" style="color:white; text-decoration:none;">Mis Rentas</a>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}<button type="submit" class="btn-logout">SALIR</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" style="color:white; text-decoration:none;">Entrar</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    <div class="grid">
+        {% for disco in discos %}
+        <div class="card">
+            {% if disco.portada %}<img src="{{ disco.portada.url }}">{% endif %}
+            <h3>{{ disco.titulo }}</h3>
+            <p style="color: #b3b3b3; margin: 5px 0;">{{ disco.artista }}</p>
+            <p style="color: var(--green); font-size: 0.85em; text-transform: uppercase; margin-bottom: 10px;">{{ disco.genero }}</p>
+            <p style="font-weight: bold; margin-bottom: 15px;">${{ disco.precio }}</p>
+            <a href="{% url 'rentar' disco.id %}" class="btn-rentar" onclick="tocarSonido()">RENTAR</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function tocarSonido() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+        oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.2);
+    }
+</script>
+</body>
+</html>

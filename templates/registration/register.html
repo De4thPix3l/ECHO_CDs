@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ECHO CDs - Registro</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #181818; padding: 40px; border-radius: 10px; text-align: center; width: 350px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .logo { color: #1DB954; font-size: 32px; font-weight: bold; margin-bottom: 20px; display: block; text-decoration: none; }
+        
+        /* Estilo para los campos del formulario Django */
+        p { text-align: left; margin-bottom: 15px; }
+        input { width: 100%; padding: 12px; border-radius: 5px; border: none; background: #282828; color: white; box-sizing: border-box; }
+        
+        /* BOTÓN 1: REGISTRARSE */
+        .btn-principal { background: #1DB954; color: black; border: none; padding: 14px; width: 100%; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 14px; text-transform: uppercase; }
+        .btn-principal:hover { transform: scale(1.02); }
+
+        .extra-links { margin-top: 25px; display: flex; flex-direction: column; gap: 15px; }
+        
+        /* BOTÓN 2: VOLVER AL LOGIN */
+        .btn-link { color: #b3b3b3; text-decoration: none; font-size: 14px; }
+        .btn-link:hover { color: white; text-decoration: underline; }
+
+        /* BOTÓN 3: MODO ADMINISTRADOR */
+        .btn-admin { color: #1DB954; text-decoration: none; font-size: 13px; border: 1px solid #1DB954; padding: 8px; border-radius: 20px; transition: 0.3s; }
+        .btn-admin:hover { background: #1DB954; color: black; }
+
+        .errorlist { color: #ff5555; font-size: 12px; text-align: left; list-style: none; padding: 0; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <a href="/" class="logo">ECHO CDs</a>
+        <h2 style="margin-bottom: 20px;">Crear cuenta</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-principal">Registrarse</button>
+        </form>
+
+        <div class="extra-links">
+            <a href="{% url 'login' %}" class="btn-link">¿Ya tienes cuenta? Inicia sesión</a>
+            <hr style="border: 0; border-top: 1px solid #333; width: 100%;">
+            <a href="/admin/" class="btn-admin">MODO ADMINISTRADOR</a>
+        </div>
+    </div>
+</body>
+</html>

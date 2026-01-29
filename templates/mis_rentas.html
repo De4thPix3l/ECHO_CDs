@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Rentas - ECHO CDs</title>
+    <style>
+        :root { --green: #1DB954; --black: #121212; --grey: #282828; --red: #ff5555; }
+        body { background-color: var(--black); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; }
+        nav { background: black; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: var(--green); font-size: 24px; font-weight: bold; text-decoration: none; }
+        .container { padding: 40px; max-width: 900px; margin: auto; }
+        table { width: 100%; border-collapse: collapse; background: #181818; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--grey); }
+        th { background: #222; color: var(--green); text-transform: uppercase; font-size: 12px; }
+        .btn-devolver { color: var(--red); text-decoration: none; border: 1px solid var(--red); padding: 5px 12px; border-radius: 20px; font-size: 13px; transition: 0.3s; }
+        .btn-devolver:hover { background: var(--red); color: white; }
+        .alert-info { background: #3498db; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">ECHO CDs</a>
+    <a href="/" style="color: white; text-decoration: none;">Volver a la Tienda</a>
+</nav>
+
+<div class="container">
+    <h2>Mis Discos Rentados</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if rentas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Disco</th>
+                <th>Fecha de Renta</th>
+                <th>Vencimiento</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for renta in rentas %}
+            <tr>
+                <td><strong>{{ renta.disco.titulo }}</strong><br><small style="color: #b3b3b3;">{{ renta.disco.artista }}</small></td>
+                <td>{{ renta.fecha_renta|date:"d/m/Y" }}</td>
+                <td>{{ renta.dias_restantes }}</td>
+                <td>
+                    <a href="{% url 'devolver' renta.id %}" class="btn-devolver" 
+                       onclick="return confirm('¿Confirmas que quieres devolver este disco?')">
+                       Devolver
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="color: #b3b3b3;">No tienes discos rentados actualmente.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
