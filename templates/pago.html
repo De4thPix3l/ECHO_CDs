@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECHO — Rentar {{ disco.titulo }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green:#1DB954; --green-s:rgba(29,185,84,0.12);
+            --bg:#0a0a0a; --surface:#111111; --surface2:#1a1a1a;
+            --border:rgba(255,255,255,0.07); --text:#f1f1f1; --muted:#6b7280;
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        html,body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;
+            min-height:100vh;display:flex;flex-direction:column;}
+        #fx{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+        .navbar{background:rgba(10,10,10,0.9);backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--border);padding:0 2rem;height:64px;
+            position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+        .nav-brand{color:var(--green);font-weight:900;font-size:1.6rem;letter-spacing:-1px;text-decoration:none;}
+        .btn-nav{border:1px solid var(--border);color:var(--muted);background:transparent;
+            border-radius:50px;padding:7px 18px;font-family:'Inter',sans-serif;font-size:.825rem;
+            font-weight:500;text-decoration:none;transition:.2s;}
+        .btn-nav:hover{border-color:rgba(255,255,255,.25);color:var(--text);}
+
+        .main{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:40px 1.5rem;}
+
+        .checkout-grid{display:grid;grid-template-columns:1fr 320px;gap:28px;width:100%;max-width:840px;}
+        @media(max-width:680px){.checkout-grid{grid-template-columns:1fr;}}
+
+        .checkout-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;}
+        .checkout-title{font-size:1.15rem;font-weight:800;letter-spacing:-.3px;margin-bottom:22px;}
+
+        .metodo-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+        .metodo-option input[type=radio]{display:none;}
+        .metodo-label{display:flex;align-items:center;gap:14px;padding:13px 16px;
+            background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;
+            cursor:pointer;transition:border-color .2s,background .2s;}
+        .metodo-option input[type=radio]:checked + .metodo-label{border-color:var(--green);background:var(--green-s);}
+        .metodo-icon{font-size:1.3rem;width:28px;text-align:center;}
+        .metodo-name{font-weight:600;font-size:.875rem;}
+        .metodo-sub{font-size:.72rem;color:var(--muted);}
+
+        .form-label{font-size:.72rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;display:block;}
+        .form-control{width:100%;background:var(--surface2);border:1.5px solid var(--border);
+            border-radius:10px;padding:11px 14px;color:var(--text);font-family:'Inter',sans-serif;
+            font-size:.9rem;outline:none;transition:border-color .2s;margin-bottom:14px;}
+        .form-control:focus{border-color:var(--green);background:#1e1e1e;}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+        .btn-pagar{width:100%;background:var(--green);color:#000;border:none;border-radius:50px;
+            padding:14px;font-family:'Inter',sans-serif;font-size:.95rem;font-weight:800;
+            cursor:pointer;transition:.15s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .btn-pagar:hover{background:#1ed760;transform:scale(1.015);}
+
+        .resumen-cover{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-bottom:18px;}
+        .no-cover-sq{width:100%;aspect-ratio:1/1;background:var(--surface2);border-radius:12px;
+            display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--border);margin-bottom:18px;}
+        .resumen-row{display:flex;justify-content:space-between;align-items:center;
+            padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+        .resumen-row:last-child{border-bottom:none;padding-top:14px;}
+        .resumen-label{color:var(--muted);}
+        .resumen-val{font-weight:600;}
+        .resumen-total{font-size:1.1rem;font-weight:800;color:var(--green);}
+
+        .alerta-banner{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
+            border-radius:12px;padding:12px 16px;color:#f59e0b;font-size:.825rem;margin-bottom:20px;line-height:1.5;}
+
+        /* Overlay de procesando */
+        #overlay-procesando{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+            z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+        #overlay-procesando.visible{display:flex;}
+        .spinner{width:52px;height:52px;border:4px solid rgba(29,185,84,.2);border-top-color:var(--green);
+            border-radius:50%;animation:spin .8s linear infinite;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+        .progress-track{width:280px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+        .progress-fill-anim{height:100%;background:var(--green);border-radius:2px;
+            width:0;transition:width 4s linear;}
+
+        #topbar{position:fixed;top:0;left:0;height:2px;background:var(--green);
+            z-index:99999;width:0;transition:width .4s ease,opacity .4s ease;
+            box-shadow:0 0 8px rgba(29,185,84,.6);}
+        ::-webkit-scrollbar{width:6px;}
+        ::-webkit-scrollbar-track{background:var(--bg);}
+        ::-webkit-scrollbar-thumb{background:#333;border-radius:3px;}
+    </style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div id="topbar"></div>
+<!-- Overlay procesando -->
+<div id="overlay-procesando">
+    <div class="spinner"></div>
+    <p style="font-weight:700;font-size:1rem;">Procesando pago…</p>
+    <div class="progress-track"><div class="progress-fill-anim" id="prog"></div></div>
+    <form id="real-form" method="POST" style="display:none;">{% csrf_token %}<input type="hidden" name="metodo_pago" id="metodo-hidden"></form>
+</div>
+
+<nav class="navbar">
+    <a href="/" class="nav-brand">ECHO</a>
+    <a href="{% url 'detalle_disco' disco.id %}" class="btn-nav">← Volver</a>
+</nav>
+
+<main class="main">
+    <div class="checkout-grid">
+        <div class="checkout-card">
+            <h2 class="checkout-title">Confirmar renta</h2>
+
+            {% if ya_activa %}
+            <div class="alerta-banner">
+                ⚠ Ya tienes una renta activa de este álbum con {{ ya_activa.dias_restantes }} días restantes.
+            </div>
+            {% endif %}
+
+            <p class="form-label">Método de pago</p>
+            <div class="metodo-list" id="metodo-list">
+                <div class="metodo-option">
+                    <input type="radio" name="metodo_ui" id="m1" value="Tarjeta" checked>
+                    <label class="metodo-label" for="m1">
+                        <span class="metodo-icon">💳</span>
+                        <div><p class="metodo-name">Tarjeta de crédito / débito</p><p class="metodo-sub">Visa, Mastercard, Amex</p></div>
+                    </label>
+                </div>
+                <div class="metodo-option">
+                    <input type="radio" name="metodo_ui" id="m2" value="PayPal">
+                    <label class="metodo-label" for="m2">
+                        <span class="metodo-icon">🅿</span>
+                        <div><p class="metodo-name">PayPal</p><p class="metodo-sub">Paga con tu cuenta PayPal</p></div>
+                    </label>
+                </div>
+                <div class="metodo-option">
+                    <input type="radio" name="metodo_ui" id="m3" value="Efectivo">
+                    <label class="metodo-label" for="m3">
+                        <span class="metodo-icon">💵</span>
+                        <div><p class="metodo-name">Efectivo</p><p class="metodo-sub">Genera un código y paga en tienda</p></div>
+                    </label>
+                </div>
+            </div>
+
+            <div id="campos-tarjeta">
+                <label class="form-label">Número de tarjeta</label>
+                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" id="card-num">
+                <div class="form-row">
+                    <div>
+                        <label class="form-label">Vencimiento</label>
+                        <input type="text" class="form-control" placeholder="MM/AA" maxlength="5">
+                    </div>
+                    <div>
+                        <label class="form-label">CVV</label>
+                        <input type="password" class="form-control" placeholder="•••" maxlength="4">
+                    </div>
+                </div>
+                <label class="form-label">Nombre en tarjeta</label>
+                <input type="text" class="form-control" placeholder="Como aparece en la tarjeta">
+            </div>
+
+            <button type="button" class="btn-pagar" onclick="iniciarPago()">
+                🔒 Pagar ${{ disco.precio }}
+            </button>
+        </div>
+
+        <!-- RESUMEN -->
+        <div class="checkout-card">
+            <h2 class="checkout-title">Resumen del pedido</h2>
+            {% if disco.portada %}
+                <img src="{{ disco.portada.url }}" class="resumen-cover" alt="{{ disco.titulo }}">
+            {% else %}
+                <div class="no-cover-sq">♪</div>
+            {% endif %}
+            <div class="resumen-row">
+                <span class="resumen-label">Álbum</span>
+                <span class="resumen-val" style="text-align:right;font-size:.8rem;max-width:150px;">{{ disco.titulo }}</span>
+            </div>
+            <div class="resumen-row">
+                <span class="resumen-label">Artista</span>
+                <span class="resumen-val">{{ disco.artista }}</span>
+            </div>
+            <div class="resumen-row">
+                <span class="resumen-label">Duración</span>
+                <span class="resumen-val">7 días</span>
+            </div>
+            <div class="resumen-row">
+                <span class="resumen-label">Total</span>
+                <span class="resumen-val resumen-total">${{ disco.precio }}</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const topbar=document.getElementById('topbar');
+topbar.style.width='35%';
+window.addEventListener('load',()=>{topbar.style.width='100%';setTimeout(()=>topbar.style.opacity='0',500);});
+(function(){
+    const c=document.getElementById('fx'),x=c.getContext('2d');let pts=[];
+    const resize=()=>{c.width=innerWidth;c.height=innerHeight;};
+    window.addEventListener('resize',resize);resize();
+    class P{constructor(px,py){this.x=px;this.y=py;this.r=Math.random()*3+1;
+        this.vx=(Math.random()-.5)*2;this.vy=(Math.random()-.5)*2;this.l=70+Math.random()*20;}
+        step(){this.x+=this.vx;this.y+=this.vy;this.l-=1.2;}
+        draw(){x.beginPath();x.arc(this.x,this.y,this.r,0,Math.PI*2);
+            x.fillStyle=`rgba(29,185,84,${(this.l/100).toFixed(2)})`;x.fill();}}
+    window.addEventListener('mousemove',e=>{for(let i=0;i<3;i++)pts.push(new P(e.clientX,e.clientY));});
+    (function loop(){x.clearRect(0,0,c.width,c.height);pts=pts.filter(p=>p.l>0);
+        pts.forEach(p=>{p.step();p.draw();});requestAnimationFrame(loop);})();
+
+    const radios = document.querySelectorAll('input[name=metodo_ui]');
+    const camposTarjeta = document.getElementById('campos-tarjeta');
+    radios.forEach(r => r.addEventListener('change', () => {
+        camposTarjeta.style.display = (r.value === 'Tarjeta' && r.checked) ? 'block' : 'none';
+    }));
+
+    const cardNum = document.getElementById('card-num');
+    if(cardNum) cardNum.addEventListener('input', e => {
+        let v = e.target.value.replace(/\D/g,'').substring(0,16);
+        e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+    });
+})();
+
+function iniciarPago(){
+    const metodo = document.querySelector('input[name=metodo_ui]:checked').value;
+    document.getElementById('metodo-hidden').value = metodo;
+    const overlay = document.getElementById('overlay-procesando');
+    overlay.classList.add('visible');
+    setTimeout(()=>{ document.getElementById('prog').style.width='100%'; }, 100);
+    setTimeout(()=>{ document.getElementById('real-form').submit(); }, 4200);
+}
+</script>
+</body>
+</html>

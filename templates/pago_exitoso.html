@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECHO — ¡Renta completada!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root{--green:#1DB954;--bg:#0a0a0a;--surface:#111111;--border:rgba(255,255,255,0.07);--text:#f1f1f1;--muted:#6b7280;}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        html,body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;
+            min-height:100vh;display:flex;align-items:center;justify-content:center;}
+        #fx{position:fixed;inset:0;pointer-events:none;z-index:0;}
+        .card{position:relative;z-index:1;background:var(--surface);border:1px solid rgba(29,185,84,.35);
+            border-radius:24px;padding:48px 40px;max-width:420px;width:100%;margin:24px;text-align:center;
+            box-shadow:0 0 60px rgba(29,185,84,.15);}
+        .check-circle{width:80px;height:80px;border-radius:50%;background:rgba(29,185,84,.15);
+            border:2px solid var(--green);display:flex;align-items:center;justify-content:center;
+            margin:0 auto 24px;font-size:2rem;animation:pop .5s cubic-bezier(.34,1.56,.64,1);}
+        @keyframes pop{0%{transform:scale(0);opacity:0;}100%{transform:scale(1);opacity:1;}}
+        .title{font-size:1.5rem;font-weight:900;letter-spacing:-.4px;margin-bottom:8px;}
+        .subtitle{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:28px;}
+        .disco-name{color:var(--text);font-weight:700;}
+        .info-row{display:flex;justify-content:space-between;align-items:center;
+            padding:10px 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+        .info-row:last-of-type{border-bottom:none;}
+        .info-label{color:var(--muted);}
+        .info-val{font-weight:600;}
+        .btn-group{display:flex;gap:12px;margin-top:28px;}
+        .btn-primary{flex:1;background:var(--green);color:#000;border:none;border-radius:50px;
+            padding:12px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;
+            text-decoration:none;display:flex;align-items:center;justify-content:center;transition:.15s;}
+        .btn-primary:hover{background:#1ed760;transform:scale(1.03);}
+        .btn-secondary{flex:1;background:transparent;color:var(--muted);border:1px solid var(--border);
+            border-radius:50px;padding:12px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:600;
+            text-decoration:none;display:flex;align-items:center;justify-content:center;transition:.15s;}
+        .btn-secondary:hover{border-color:rgba(255,255,255,.25);color:var(--text);}
+    </style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="card">
+    <div class="check-circle">✓</div>
+    <h1 class="title">¡Renta completada!</h1>
+    <p class="subtitle">El álbum <span class="disco-name">{{ disco.titulo }}</span> ya está disponible en tu biblioteca durante 7 días.</p>
+    <div class="info-row"><span class="info-label">Álbum</span><span class="info-val">{{ disco.titulo }}</span></div>
+    <div class="info-row"><span class="info-label">Artista</span><span class="info-val">{{ disco.artista }}</span></div>
+    <div class="info-row"><span class="info-label">Duración</span><span class="info-val">7 días</span></div>
+    <div class="info-row"><span class="info-label">Estado</span><span class="info-val" style="color:var(--green);">Activa</span></div>
+    <div class="btn-group">
+        <a href="{% url 'mis_rentas' %}" class="btn-primary">Ver mis rentas</a>
+        <a href="/" class="btn-secondary">Catálogo</a>
+    </div>
+</div>
+<script>
+(function(){
+    const c=document.getElementById('fx'),x=c.getContext('2d');let pts=[];
+    const resize=()=>{c.width=innerWidth;c.height=innerHeight;};
+    window.addEventListener('resize',resize);resize();
+    class P{constructor(px,py){this.x=px;this.y=py;this.r=Math.random()*4+1;
+        this.vx=(Math.random()-.5)*3;this.vy=(Math.random()-.5)*3;this.l=90+Math.random()*10;}
+        step(){this.x+=this.vx;this.y+=this.vy;this.l-=1;}
+        draw(){x.beginPath();x.arc(this.x,this.y,this.r,0,Math.PI*2);
+            x.fillStyle=`rgba(29,185,84,${(this.l/100).toFixed(2)})`;x.fill();}}
+    // Explosión inicial de partículas
+    for(let i=0;i<80;i++) pts.push(new P(innerWidth/2,innerHeight/2));
+    window.addEventListener('mousemove',e=>{for(let i=0;i<4;i++)pts.push(new P(e.clientX,e.clientY));});
+    (function loop(){x.clearRect(0,0,c.width,c.height);pts=pts.filter(p=>p.l>0);
+        pts.forEach(p=>{p.step();p.draw();});requestAnimationFrame(loop);})();
+})();
+</script>
+</body>
+</html>

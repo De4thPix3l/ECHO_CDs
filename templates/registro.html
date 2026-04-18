@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECHO — Crear cuenta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #1DB954; --bg: #0a0a0a; --surface: #111111;
+            --surface2: #1a1a1a; --border: rgba(255,255,255,0.08);
+            --text: #f1f1f1; --muted: #6b7280;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { min-height: 100vh; background: var(--bg); color: var(--text);
+            font-family: 'Inter', sans-serif;
+            display: flex; align-items: center; justify-content: center; }
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+        .auth-card { position: relative; z-index: 1; width: 100%; max-width: 420px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 20px; padding: 40px; margin: 24px;
+            box-shadow: 0 32px 80px rgba(0,0,0,.6); }
+        .brand { font-size: 1.6rem; font-weight: 900; letter-spacing: -1px;
+            color: var(--green); margin-bottom: 24px; display: block; text-decoration: none; }
+        .auth-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -.4px; margin-bottom: 6px; }
+        .auth-sub { color: var(--muted); font-size: .875rem; margin-bottom: 28px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: .72rem; font-weight: 600;
+            letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+        .form-control { width: 100%; background: var(--surface2);
+            border: 1.5px solid var(--border); border-radius: 10px;
+            padding: 11px 14px; color: var(--text);
+            font-family: 'Inter', sans-serif; font-size: .9rem;
+            outline: none; transition: border-color .2s, box-shadow .2s; }
+        .form-control::placeholder { color: var(--muted); }
+        .form-control:focus { border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(29,185,84,.12); background: #1e1e1e; }
+        .help-text { font-size: .72rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+        .errorlist { list-style: none; padding: 0; margin: 5px 0 0;
+            font-size: .75rem; color: #ef4444; }
+
+        .btn-submit { width: 100%; background: var(--green); color: #000;
+            border: none; border-radius: 50px; padding: 13px;
+            font-family: 'Inter', sans-serif; font-size: .925rem;
+            font-weight: 700; cursor: pointer; margin-top: 8px;
+            transition: background .15s, transform .15s; }
+        .btn-submit:hover { background: #1ed760; transform: scale(1.015); }
+        .btn-submit:active { transform: scale(.98); }
+
+        .auth-footer { margin-top: 24px; text-align: center; font-size: .85rem; color: var(--muted); }
+        .auth-footer a { color: var(--green); text-decoration: none; font-weight: 600; }
+        .auth-footer a:hover { color: #1ed760; }
+        #topbar{position:fixed;top:0;left:0;height:2px;background:var(--green);
+            z-index:99999;width:0;transition:width .4s ease,opacity .4s ease;
+            box-shadow:0 0 8px rgba(29,185,84,.6);}
+    </style>
+</head>
+<body>
+<div id="topbar"></div>
+<canvas id="fx"></canvas>
+<div class="auth-card">
+    <a href="/" class="brand">ECHO</a>
+    <h2 class="auth-title">Crea tu cuenta</h2>
+    <p class="auth-sub">Accede al catálogo premium de álbumes.</p>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <input type="{{ field.field.widget.input_type }}"
+                name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                class="form-control" placeholder="{{ field.label }}"
+                {% if field.value %}value="{{ field.value }}"{% endif %}>
+            {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}
+            <ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-submit">Crear cuenta</button>
+    </form>
+    <div class="auth-footer">
+        ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+    </div>
+</div>
+<script>
+const topbar=document.getElementById('topbar');
+topbar.style.width='35%';
+window.addEventListener('load',()=>{topbar.style.width='100%';setTimeout(()=>topbar.style.opacity='0',500);});
+(function(){
+    const c=document.getElementById('fx'),x=c.getContext('2d');let pts=[];
+    const resize=()=>{c.width=innerWidth;c.height=innerHeight;};
+    window.addEventListener('resize',resize);resize();
+    class P{constructor(px,py){this.x=px;this.y=py;this.r=Math.random()*3+1;
+        this.vx=(Math.random()-.5)*2;this.vy=(Math.random()-.5)*2;this.l=80+Math.random()*20;}
+        step(){this.x+=this.vx;this.y+=this.vy;this.l-=1.2;}
+        draw(){x.beginPath();x.arc(this.x,this.y,this.r,0,Math.PI*2);
+            x.fillStyle=`rgba(29,185,84,${(this.l/100).toFixed(2)})`;x.fill();}}
+    window.addEventListener('mousemove',e=>{for(let i=0;i<3;i++)pts.push(new P(e.clientX,e.clientY));});
+    (function loop(){x.clearRect(0,0,c.width,c.height);pts=pts.filter(p=>p.l>0);
+        pts.forEach(p=>{p.step();p.draw();});requestAnimationFrame(loop);})();
+})();
+</script>
+</body>
+</html>

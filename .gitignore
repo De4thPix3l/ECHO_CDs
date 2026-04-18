@@ -1,0 +1,71 @@
+# ─── Python ──────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+
+# ─── Entornos virtuales ──────────────────────
+venv/
+venv_mac/
+env/
+ENV/
+.venv/
+.env
+
+# ─── Django ──────────────────────────────────
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+
+# Migraciones: se incluyen normalmente, pero si quieres regenerarlas, descomenta:
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# ─── Static collected ────────────────────────
+staticfiles/
+
+# ─── IDEs y editores ─────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Coverage / Tests ────────────────────────
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# ─── Jupyter ─────────────────────────────────
+.ipynb_checkpoints
+
+# ─── Sistema ─────────────────────────────────
+*.bak
+*.tmp

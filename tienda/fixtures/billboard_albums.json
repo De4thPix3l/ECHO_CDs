@@ -1,0 +1,122 @@
+[
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "The Tortured Poets Department",
+      "artista": "Taylor Swift",
+      "genero": "Pop / Indie Folk",
+      "precio": "18.99",
+      "portada": "portadas/taylor_ttpd.jpg",
+      "spotify_id": "5H7ixXZfsNMGbIE5OBSpcb"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "One Thing at a Time",
+      "artista": "Morgan Wallen",
+      "genero": "Country",
+      "precio": "16.99",
+      "portada": "portadas/morgan_onething.jpg",
+      "spotify_id": "4Ry6OkVDAoQMSGdFQqhqnY"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "SOS",
+      "artista": "SZA",
+      "genero": "R&B / Soul",
+      "precio": "17.99",
+      "portada": "portadas/sza_sos.jpg",
+      "spotify_id": "4OzWIBp8mnBiSflUUuZfDi"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "For All The Dogs",
+      "artista": "Drake",
+      "genero": "Hip-Hop / Rap",
+      "precio": "17.99",
+      "portada": "portadas/drake_fatd.jpg",
+      "spotify_id": "4czdORdCWStFseBwArendP"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "GUTS",
+      "artista": "Olivia Rodrigo",
+      "genero": "Pop / Alternative",
+      "precio": "16.99",
+      "portada": "portadas/olivia_guts.jpg",
+      "spotify_id": "6Y8HZRJl2LZfyRXtzOwsKp"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "Nadie Sabe Lo Que Va a Pasar Mañana",
+      "artista": "Bad Bunny",
+      "genero": "Latin Trap / Reggaeton",
+      "precio": "17.99",
+      "portada": "portadas/badbunny_nadie.jpg",
+      "spotify_id": "3RQQmkQEvNCY4prGKE6oc5"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "Cowboy Carter",
+      "artista": "Beyoncé",
+      "genero": "Country / R&B",
+      "precio": "19.99",
+      "portada": "portadas/beyonce_cowboy.jpg",
+      "spotify_id": "6BzxX6zkDsYKFJ04ziU5xQ"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "Zach Bryan",
+      "artista": "Zach Bryan",
+      "genero": "Country / Americana",
+      "precio": "16.99",
+      "portada": "portadas/zach_bryan.jpg",
+      "spotify_id": "5BLWfmKHFSMHShKolbR5xh"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "We Don't Trust You",
+      "artista": "Metro Boomin & Future",
+      "genero": "Hip-Hop / Trap",
+      "precio": "16.99",
+      "portada": "portadas/metro_wdty.jpg",
+      "spotify_id": "5qmZefgh9fFnCuNPbLtFIY"
+    }
+  },
+  {
+    "model": "tienda.disco",
+    "pk": null,
+    "fields": {
+      "titulo": "HIT ME HARD AND SOFT",
+      "artista": "Billie Eilish",
+      "genero": "Alternative / Indie Pop",
+      "precio": "17.99",
+      "portada": "portadas/billie_hmhas.jpg",
+      "spotify_id": "7aJuQIAR8BUXRmBFKC1XFB"
+    }
+  }
+]
